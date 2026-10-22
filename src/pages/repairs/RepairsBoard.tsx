@@ -360,7 +360,7 @@ export function RepairDetailPanel({ repair, onClose, onUpdateStatus, onAddNote, 
   };
 
   const handleRemoveTicketPart = async (part: TicketPart) => {
-    if (!confirm(`Remove ${part.part_name} (×${part.quantity})? This restores the stock deducted for it.`)) return;
+    if (!confirm(`Remove ${part.part_name} (×${part.quantity})? Any stock already deducted for it is restored.`)) return;
     try {
       await removeTicketPart(part.id);
       loadTicketParts();
@@ -645,7 +645,7 @@ export function RepairDetailPanel({ repair, onClose, onUpdateStatus, onAddNote, 
           )}
         </div>
 
-        {/* Parts Used — real inventory-linked consumption, deducts stock */}
+        {/* Parts Used — real inventory-linked consumption; stock comes off when the ticket reaches Ready */}
         <div className="pt-3" style={{ borderTop: '1px solid hsl(var(--border))' }}>
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-bold" style={{ color: 'hsl(var(--foreground))' }}>Parts Used</p>

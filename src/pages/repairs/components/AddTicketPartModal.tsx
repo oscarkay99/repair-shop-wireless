@@ -111,7 +111,7 @@ export default function AddTicketPartModal({ ticketDbId, onClose, onAdded }: {
                 style={inputStyle}
               />
               <p className="text-[11px] mt-1" style={{ color: exceedsStock ? '#ef4444' : 'hsl(var(--muted-foreground))' }}>
-                {selected.stock} currently in stock{exceedsStock ? '. This will take stock to 0' : ''}
+                {selected.stock} currently in stock{exceedsStock ? '. Not enough in stock for this quantity' : ''}
               </p>
             </div>
           )}
@@ -130,7 +130,7 @@ export default function AddTicketPartModal({ ticketDbId, onClose, onAdded }: {
                 style={inputStyle}
               />
               <p className="text-[11px] mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                In-house note. Stock is deducted for the part selected above. Not shown on customer tickets or invoices.
+                In-house note. Stock for the part selected above comes off when the ticket is marked Ready. Not shown on customer tickets or invoices.
               </p>
             </div>
           )}
