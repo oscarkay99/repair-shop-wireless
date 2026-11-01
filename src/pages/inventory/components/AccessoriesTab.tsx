@@ -481,7 +481,7 @@ export default function AccessoriesTab({ showAddModal, onCloseAddModal, useCardL
         onPageChange={setPage}
       />
 
-      {showAddModal && canEdit && (
+      {showAddModal && (
         <AccessoryModal onSave={data => addProduct(data).then(reload)} onClose={onCloseAddModal} existingProducts={products} canSeeCost={canSeeCost} />
       )}
       {editing && (
