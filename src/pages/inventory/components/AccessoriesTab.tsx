@@ -192,9 +192,10 @@ interface Props {
    *  view-only — no adjust/edit/delete affordances. Defaults to true so
    *  every existing caller (stock_manager/admin on /inventory) is unaffected. */
   canEdit?: boolean;
+  canDelete?: boolean;
 }
 
-export default function AccessoriesTab({ showAddModal, onCloseAddModal, useCardLayout, canEdit = true }: Props) {
+export default function AccessoriesTab({ showAddModal, onCloseAddModal, useCardLayout, canEdit = true, canDelete = true }: Props) {
   const { products, addProduct, patchProduct, removeProduct } = useAccessoryStore();
   const { user } = useAuth();
   // Margin is derived from cost vs. price, so it leaks cost just as much as
@@ -338,12 +339,14 @@ export default function AccessoriesTab({ showAddModal, onCloseAddModal, useCardL
                         onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = ''; }}>
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
+                      {canDelete && (
                       <button onClick={() => handleDelete(p)}
                         className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors" style={{ color: 'hsl(var(--muted-foreground))' }}
                         onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'hsl(var(--muted))'; (e.currentTarget as HTMLElement).style.color = '#ef4444'; }}
                         onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = ''; (e.currentTarget as HTMLElement).style.color = 'hsl(var(--muted-foreground))'; }}>
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
+                      )}
                     </div>
                   </>
                 ) : (
@@ -453,6 +456,7 @@ export default function AccessoriesTab({ showAddModal, onCloseAddModal, useCardL
                           onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = ''; }}>
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
+                        {canDelete && (
                         <button
                           onClick={() => handleDelete(p)}
                           className="w-7 h-7 flex items-center justify-center rounded-lg transition-colors"
@@ -461,6 +465,7 @@ export default function AccessoriesTab({ showAddModal, onCloseAddModal, useCardL
                           onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = ''; (e.currentTarget as HTMLElement).style.color = 'hsl(var(--muted-foreground))'; }}>
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
+                        )}
                       </div>
                       )}
                     </td>

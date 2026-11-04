@@ -16,7 +16,7 @@ export default function InventoryPanel() {
 
   const filtered = parts.filter(p => {
     const q = query.toLowerCase();
-    return !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q);
+    return !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || (p.color ?? '').toLowerCase().includes(q);
   });
 
   useEffect(() => { setPage(1); }, [query]);
@@ -77,6 +77,7 @@ export default function InventoryPanel() {
                       <div className="flex items-center gap-2">
                         <Package className="w-3.5 h-3.5 flex-shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }} />
                         <span className="text-xs font-medium whitespace-nowrap" style={{ color: 'hsl(var(--foreground))' }}>{p.name}</span>
+                        {p.color && <span className="ml-1.5 text-[11px] font-semibold px-1.5 py-0.5 rounded-md" style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>{p.color}</span>}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-xs font-mono whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{p.sku}</td>

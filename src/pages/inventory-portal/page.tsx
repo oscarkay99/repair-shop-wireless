@@ -62,7 +62,7 @@ export default function InventoryPortalPage() {
   const filtered = parts.filter(p => {
     if (lowStockOnly && p.stock >= p.min_stock) return false;
     const q = query.trim().toLowerCase();
-    return !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || (p.device ?? '').toLowerCase().includes(q);
+    return !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || (p.device ?? '').toLowerCase().includes(q) || (p.color ?? '').toLowerCase().includes(q);
   });
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pagedFiltered = useMemo(() =>
@@ -209,9 +209,9 @@ export default function InventoryPortalPage() {
                         <Boxes className="w-4 h-4" style={{ color: 'hsl(var(--muted-foreground))' }} />
                       </div>
                       <div className="flex-1 min-w-[140px]">
-                        <p className="text-sm font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{p.name}</p>
+                        <p className="text-sm font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{p.name}{p.color && <span className="ml-1.5 text-[11px] font-semibold px-1.5 py-0.5 rounded-md" style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>{p.color}</span>}</p>
                         <p className="text-xs mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                          {[p.sku, p.device, p.category, p.color, p.size, p.model_year].filter(Boolean).join(' · ')}
+                          {[p.sku, p.device, p.category, p.size, p.model_year].filter(Boolean).join(' · ')}
                         </p>
                       </div>
                       <div className="flex items-center gap-5 flex-shrink-0">

@@ -105,7 +105,7 @@ export default function AddRepairModal({ onSave, onClose, repairs, defaultJobTyp
   const partSuggestions = useMemo(() => {
     const q = partSearch.trim().toLowerCase();
     if (!q) return [];
-    return parts.filter(p => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)).slice(0, 8);
+    return parts.filter(p => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || (p.color ?? '').toLowerCase().includes(q)).slice(0, 8);
   }, [parts, partSearch]);
 
   // Suggestions come from device names used on past tickets, not the parts
@@ -426,7 +426,7 @@ export default function AddRepairModal({ onSave, onClose, repairs, defaultJobTyp
                 <div className="w-full flex items-center justify-between gap-2 text-sm rounded-xl px-3 py-2"
                   style={{ border: '1px solid hsl(var(--border))', background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))' }}>
                   <span className="min-w-0 truncate">
-                    {selectedPart.name} <span style={{ color: 'hsl(var(--muted-foreground))' }}>({selectedPart.sku} · {selectedPart.stock} in stock)</span>
+                    {selectedPart.name}{selectedPart.color ? ` · ${selectedPart.color}` : ''} <span style={{ color: 'hsl(var(--muted-foreground))' }}>({selectedPart.sku} · {selectedPart.stock} in stock)</span>
                   </span>
                   <span className="flex-shrink-0 font-semibold" style={{ color: 'hsl(var(--primary))' }}>GHS {selectedPart.selling_price}</span>
                   <button type="button" onClick={() => { setSelectedPartId(''); setPartSearch(''); }}
@@ -449,7 +449,7 @@ export default function AddRepairModal({ onSave, onClose, repairs, defaultJobTyp
                       onClick={() => { setSelectedPartId(p.id); setPartSearch(''); }}
                       className="w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 hover:bg-[hsl(var(--muted))]"
                       style={{ color: 'hsl(var(--foreground))' }}>
-                      <span className="min-w-0 truncate">{p.name} <span style={{ color: 'hsl(var(--muted-foreground))' }}>({p.sku})</span></span>
+                      <span className="min-w-0 truncate">{p.name}{p.color ? ` · ${p.color}` : ''} <span style={{ color: 'hsl(var(--muted-foreground))' }}>({p.sku})</span></span>
                       <span className="flex-shrink-0 flex items-center gap-2">
                         <span style={{ color: 'hsl(var(--muted-foreground))' }}>{p.stock} in stock</span>
                         <span className="font-semibold" style={{ color: 'hsl(var(--primary))' }}>GHS {p.selling_price}</span>

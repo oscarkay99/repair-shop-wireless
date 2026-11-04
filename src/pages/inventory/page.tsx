@@ -28,6 +28,12 @@ const DEVICES = [
   'Apple Watch', 'AirPods', 'AirPods Pro', 'Apple Pencil',
 ];
 
+// Back glass comes in several colors that are separate stock rows, so a new
+// one without a color can't be told apart when picking from the list.
+function colorRequired(category: string, name: string): boolean {
+  return /glass/i.test(category) || /back\s*glass/i.test(name);
+}
+
 function categoryPrefix(category: string): string {
   const words = category.trim().split(/\s+/).filter(Boolean);
   if (words.length > 1) return words.map(w => w[0]?.toUpperCase() ?? '').join('').slice(0, 4);
@@ -84,6 +90,8 @@ export function AddPartModal({
   const setCategory = (category: string) => {
     setForm(f => ({ ...f, category, sku: (!initial && !skuTouched) ? nextSku(category, existingParts) : f.sku }));
   };
+
+  const needsColor = !initial && colorRequired(form.category, form.name);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -195,8 +203,8 @@ export function AddPartModal({
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="text-[11px] font-semibold uppercase tracking-wider mb-1 block" style={{ color: 'hsl(var(--muted-foreground))' }}>Color</label>
-              <input value={form.color} onChange={e => set('color', e.target.value)} placeholder="e.g. Space Gray"
+              <label className="text-[11px] font-semibold uppercase tracking-wider mb-1 block" style={{ color: 'hsl(var(--muted-foreground))' }}>Color{needsColor && ' *'}</label>
+              <input required={needsColor} value={form.color} onChange={e => set('color', e.target.value)} placeholder="e.g. Space Gray"
                 className="w-full h-9 px-3 rounded-lg text-sm outline-none" style={inputStyle} />
             </div>
             <div>
@@ -281,6 +289,8 @@ export default function InventoryPage() {
   // 'Inventory' access is now also granted on parts:view alone (receptionist) —
   // that grant is read-only, so edit/delete/adjust controls need their own
   // gate instead of assuming "reached the page" implies "can mutate parts".
+  // Manager can correct parts but not delete them (also enforced by parts_delete RLS).
+  const canDeletePart = user?.role !== 'manager';
   const canEditPart = user?.role === 'admin' || user?.role === 'stock_manager' || (user?.permissions ?? []).includes('parts:edit');
   // Stock manager's whole job here is "is it in stock, adjust it" — a
   // KPI-tiles-and-cards view built around that, instead of the dense admin
@@ -340,7 +350,7 @@ export default function InventoryPage() {
   const cardFiltered = parts.filter(p => {
     if (lowStockOnly && p.stock >= p.min_stock) return false;
     const q = query.trim().toLowerCase();
-    return !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || (p.device ?? '').toLowerCase().includes(q);
+    return !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || (p.device ?? '').toLowerCase().includes(q) || (p.color ?? '').toLowerCase().includes(q);
   });
 
   return (
@@ -390,7 +400,7 @@ export default function InventoryPage() {
       )}
 
       {tab === 'accessories' ? (
-        <AccessoriesTab showAddModal={showAddAccessory} onCloseAddModal={() => setShowAddAccessory(false)} useCardLayout={useCardLayout} canEdit={canEditPart} />
+        <AccessoriesTab showAddModal={showAddAccessory} onCloseAddModal={() => setShowAddAccessory(false)} useCardLayout={useCardLayout} canEdit={canEditPart} canDelete={canDeletePart} />
       ) : useCardLayout ? (
         <>
           {/* KPI tiles */}
@@ -448,9 +458,9 @@ export default function InventoryPage() {
                     <Boxes className="w-4 h-4" style={{ color: 'hsl(var(--muted-foreground))' }} />
                   </div>
                   <div className="flex-1 min-w-[140px]">
-                    <p className="text-sm font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{p.name}</p>
+                    <p className="text-sm font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{p.name}{p.color && <span className="ml-1.5 text-[11px] font-semibold px-1.5 py-0.5 rounded-md" style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>{p.color}</span>}</p>
                     <p className="text-xs mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                      {[p.sku, p.device, p.category, p.color, p.size, p.model_year].filter(Boolean).join(' · ')}
+                      {[p.sku, p.device, p.category, p.size, p.model_year].filter(Boolean).join(' · ')}
                     </p>
                   </div>
                   <div className="flex items-center gap-5 flex-shrink-0">
@@ -507,12 +517,14 @@ export default function InventoryPage() {
                       onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = ''; }}>
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
+                    {canDeletePart && (
                     <button onClick={() => handleDelete(p)}
                       className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors" style={{ color: 'hsl(var(--muted-foreground))' }}
                       onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'hsl(var(--muted))'; (e.currentTarget as HTMLElement).style.color = '#ef4444'; }}
                       onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = ''; (e.currentTarget as HTMLElement).style.color = 'hsl(var(--muted-foreground))'; }}>
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
+                    )}
                   </div>
                   )}
                 </div>
@@ -619,6 +631,7 @@ export default function InventoryPage() {
                           onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = ''; }}>
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
+                        {canDeletePart && (
                         <button
                           onClick={() => handleDelete(p)}
                           className="w-7 h-7 flex items-center justify-center rounded-lg transition-colors"
@@ -627,6 +640,7 @@ export default function InventoryPage() {
                           onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = ''; (e.currentTarget as HTMLElement).style.color = 'hsl(var(--muted-foreground))'; }}>
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
+                        )}
                       </div>
                       )}
                     </td>

@@ -24,7 +24,7 @@ export default function AddTicketPartModal({ ticketDbId, onClose, onAdded }: {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return parts;
-    return parts.filter(p => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q));
+    return parts.filter(p => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || (p.color ?? '').toLowerCase().includes(q));
   }, [parts, search]);
 
   const selected = parts.find(p => p.id === partId) ?? null;
@@ -74,7 +74,7 @@ export default function AddTicketPartModal({ ticketDbId, onClose, onAdded }: {
             <label className="text-[10px] font-semibold uppercase tracking-wider block mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>Part</label>
             <input
               type="text"
-              value={selected ? selected.name : search}
+              value={selected ? `${selected.name}${selected.color ? ` · ${selected.color}` : ''}` : search}
               onChange={e => { setSearch(e.target.value); setPartId(''); }}
               placeholder="Search inventory parts…"
               className={inputCls}
@@ -91,7 +91,7 @@ export default function AddTicketPartModal({ ticketDbId, onClose, onAdded }: {
                     onClick={() => { setPartId(p.id); setSearch(''); }}
                     className="w-full px-3 py-2 text-left text-xs flex items-center justify-between hover:bg-[hsl(var(--muted))]"
                     style={{ color: 'hsl(var(--foreground))' }}>
-                    <span>{p.name} <span style={{ color: 'hsl(var(--muted-foreground))' }}>({p.sku})</span></span>
+                    <span>{p.name}{p.color ? ` · ${p.color}` : ''} <span style={{ color: 'hsl(var(--muted-foreground))' }}>({p.sku})</span></span>
                     <span style={{ color: 'hsl(var(--muted-foreground))' }}>{p.stock} in stock</span>
                   </button>
                 ))}
