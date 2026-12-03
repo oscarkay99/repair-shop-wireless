@@ -98,6 +98,12 @@ export default function AddRepairModal({ onSave, onClose, repairs, defaultJobTyp
   // Only offered when creating a new ticket; editing an existing one already
   // has its own "Add Part" flow in the ticket detail panel.
   const showPartField = !initial && form.jobType !== 'diagnosis_only';
+  // Editing a diagnosis -> repair ticket: what was actually replaced once
+  // the customer approved and the job was done, printed on the invoice's
+  // repair line. Optional, the customer may decline after diagnosis.
+  // Kept out of `form` so the create path's `...form` spread never sees it.
+  const showPartReplacedField = !!initial && form.jobType === 'diagnosis_to_repair';
+  const [partReplaced, setPartReplaced] = useState(initial?.partReplaced ?? '');
   const [partSearch, setPartSearch] = useState('');
   const [selectedPartId, setSelectedPartId] = useState('');
   const [partQuantity, setPartQuantity] = useState('1');
@@ -247,6 +253,7 @@ export default function AddRepairModal({ onSave, onClose, repairs, defaultJobTyp
           warranty: form.warranty,
           diagnosisFee: diagnosisFeeNum,
           jobType: form.jobType,
+          ...(showPartReplacedField ? { partReplaced: partReplaced.trim() || undefined } : {}),
         });
       } else if (form.jobType === 'straight_repair') {
         // No diagnosis stage, no diagnosis fee — straight to the repair queue.
@@ -417,6 +424,20 @@ export default function AddRepairModal({ onSave, onClose, repairs, defaultJobTyp
               style={{ border: '1px solid hsl(var(--border))', background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))' }}
               placeholder="Screen cracked, battery dead..." />
           </div>
+          {showPartReplacedField && (
+            <div>
+              <label className="text-[10px] font-bold uppercase tracking-wider mb-1 block" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                Part Replaced <span className="normal-case font-normal opacity-70">(optional, leave blank if the customer didn't go ahead)</span>
+              </label>
+              <input value={partReplaced} onChange={e => setPartReplaced(e.target.value)}
+                className="w-full text-sm rounded-xl px-3 py-2 outline-none"
+                style={{ border: '1px solid hsl(var(--border))', background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))' }}
+                placeholder="e.g. Charging port, LCD screen..." />
+              <p className="text-[10px] mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                Shown on the invoice next to the repair.
+              </p>
+            </div>
+          )}
           {showPartField && (
             <div>
               <label className="text-[10px] font-bold uppercase tracking-wider mb-1 block" style={{ color: 'hsl(var(--muted-foreground))' }}>

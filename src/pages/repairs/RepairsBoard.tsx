@@ -394,8 +394,9 @@ export function RepairDetailPanel({ repair, onClose, onUpdateStatus, onAddNote, 
       .catch(() => { if (!cancelled) setLinkedInvoiceNumber(null); })
       .finally(() => { if (!cancelled) setCheckingInvoice(false); });
     return () => { cancelled = true; };
+  // issue/partReplaced: an Edit Ticket save re-syncs the invoice line text.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [repair.ticketDbId, readyForInvoice, isTechnicianScoped, depositPaid, taxEnabled, vatRate, nhilGetfundRate, settings?.warranty_days]);
+  }, [repair.ticketDbId, readyForInvoice, isTechnicianScoped, depositPaid, taxEnabled, vatRate, nhilGetfundRate, settings?.warranty_days, repair.issue, repair.partReplaced]);
 
   const handleAddNote = () => {
     if (!noteText.trim()) return;
@@ -518,6 +519,11 @@ export function RepairDetailPanel({ repair, onClose, onUpdateStatus, onAddNote, 
           <p className="text-[11px] font-mono mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>{repair.id}</p>
           <p className="text-lg font-bold leading-tight" style={{ color: 'hsl(var(--foreground))' }}>{repair.device}</p>
           <p className="text-xs mt-0.5 mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>{repair.issue}</p>
+          {repair.partReplaced && (
+            <p className="text-xs -mt-1 mb-2" style={{ color: 'hsl(var(--foreground))' }}>
+              <span style={{ color: 'hsl(var(--muted-foreground))' }}>Part replaced:</span> {repair.partReplaced}
+            </p>
+          )}
           <div className="flex items-center gap-2 flex-wrap">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold"
               style={{ background: s.bg, color: s.color }}>

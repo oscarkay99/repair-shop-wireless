@@ -6,6 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useTaxSettings } from '@/hooks/useTaxSettings';
 import { useWirelessSettings } from '@/hooks/useWirelessSettings';
 import { createInvoice } from '@/services/wireless/invoices';
+import { repairLineDescription } from '@/services/wireless/autoInvoice';
 import { errMessage } from '@/utils/errors';
 
 function fmt(n: number) {
@@ -24,7 +25,7 @@ export default function CreateTicketInvoiceModal({ repair, depositPaid, onClose,
   const { user } = useAuth();
   const { taxEnabled, vatRate, nhilGetfundRate } = useTaxSettings();
   const { settings } = useWirelessSettings();
-  const [description, setDescription] = useState(`${repair.device}: ${repair.issue}`);
+  const [description, setDescription] = useState(repairLineDescription(repair));
   const [amount, setAmount] = useState(String(repair.costNum ?? ''));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');

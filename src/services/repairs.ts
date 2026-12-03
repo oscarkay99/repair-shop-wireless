@@ -25,6 +25,7 @@ type TicketRow = {
   device: string;
   device_type?: string | null;
   issue: string;
+  part_replaced?: string | null;
   status: string;
   job_type?: string | null;
   service_stage?: string | null;
@@ -180,6 +181,7 @@ function normalizeTicketRow(row: TicketRow, media: RepairMedia[], technicians: R
     device: row.device,
     deviceType: row.device_type ?? undefined,
     issue: row.issue,
+    partReplaced: row.part_replaced ?? undefined,
     status: row.status as RepairStatus,
     jobType: (row.job_type as Repair['jobType']) ?? 'diagnosis_to_repair',
     serviceStage: (row.service_stage as Repair['serviceStage']) ?? 'diagnosis',
@@ -218,6 +220,7 @@ function toTicketPatch(item: Partial<Repair>) {
   if ('device' in item) patch.device = item.device;
   if ('deviceType' in item) patch.device_type = item.deviceType ?? null;
   if ('issue' in item) patch.issue = item.issue;
+  if ('partReplaced' in item) patch.part_replaced = item.partReplaced || null;
   if ('status' in item) patch.status = item.status;
   if ('jobType' in item) patch.job_type = item.jobType ?? null;
   if ('serviceStage' in item) patch.service_stage = item.serviceStage ?? null;

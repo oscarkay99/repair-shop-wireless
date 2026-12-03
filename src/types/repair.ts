@@ -80,6 +80,10 @@ export interface Repair {
   device: string;
   deviceType?: string;
   issue: string;
+  /** Free-text "part replaced" for a diagnosis -> repair job, entered from
+   *  Edit Ticket after the repair. Optional (the customer may decline after
+   *  diagnosis); shown on the repair line of the ticket's invoice. */
+  partReplaced?: string;
   status: RepairStatus;
   jobType?: RepairJobType;
   serviceStage?: RepairServiceStage;

@@ -22,6 +22,15 @@ export interface AutoInvoiceContext {
 //     that later grows into the full repair cost once the job reaches
 //     'ready', or a diagnosis-only job reopened into a full repair; the
 //     customer gets one updated invoice, not a second bill)
+// The full-repair invoice line. A diagnosis -> repair ticket can carry an
+// optional "part replaced" (set from Edit Ticket after the repair); it is
+// never added to a diagnosis-fee-only line, since nothing was replaced there.
+export function repairLineDescription(repair: Repair): string {
+  const base = `${repair.device}: ${repair.issue}`;
+  const part = repair.partReplaced?.trim();
+  return part ? `${base} (Part replaced: ${part})` : base;
+}
+
 export async function ensureTicketInvoice(repair: Repair, ctx: AutoInvoiceContext): Promise<string | null> {
   if (!repair.ticketDbId || !repair.customerId) return null;
 
@@ -56,7 +65,7 @@ export async function ensureTicketInvoice(repair: Repair, ctx: AutoInvoiceContex
   const total = subtotal + tax;
   const description = billDiagnosisFeeOnly
     ? `Diagnosis fee: ${repair.device}, ${repair.issue}`
-    : `${repair.device}: ${repair.issue}`;
+    : repairLineDescription(repair);
 
   const existing = await getInvoiceForTicket(repair.ticketDbId);
   if (!existing) {
