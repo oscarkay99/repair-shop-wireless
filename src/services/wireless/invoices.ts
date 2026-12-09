@@ -261,6 +261,26 @@ export async function updateInvoiceItem(id: string, data: { description: string;
   if (error) throw error;
 }
 
+// Only used by a ticket's auto-invoice, when a diagnosis-fee invoice grows a
+// second line (the repair itself) once the job reaches Ready.
+export async function addInvoiceItem(invoiceId: string, data: Omit<InvoiceItem, 'id' | 'invoice_id'>): Promise<void> {
+  if (!isSupabaseConfigured) {
+    itemsStore = [...itemsStore, { ...data, id: crypto.randomUUID(), invoice_id: invoiceId }];
+    return;
+  }
+  const { error } = await db.from('invoice_items').insert({ ...data, invoice_id: invoiceId });
+  if (error) throw error;
+}
+
+export async function deleteInvoiceItem(id: string): Promise<void> {
+  if (!isSupabaseConfigured) {
+    itemsStore = itemsStore.filter(i => i.id !== id);
+    return;
+  }
+  const { error } = await db.from('invoice_items').delete().eq('id', id);
+  if (error) throw error;
+}
+
 export async function sendInvoiceEmail(payload: {
   to: string;
   invoiceNumber: string;

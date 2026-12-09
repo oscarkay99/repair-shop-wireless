@@ -395,8 +395,11 @@ export function RepairDetailPanel({ repair, onClose, onUpdateStatus, onAddNote, 
       .finally(() => { if (!cancelled) setCheckingInvoice(false); });
     return () => { cancelled = true; };
   // issue/partReplaced: an Edit Ticket save re-syncs the invoice line text.
+  // status: a paid-diagnosis ticket is already invoiceable, so reaching Ready
+  // doesn't flip readyForInvoice; the status itself must trigger the re-total
+  // that adds the repair line. costNum/diagnosisFee: an edited quote re-totals.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [repair.ticketDbId, readyForInvoice, isTechnicianScoped, depositPaid, taxEnabled, vatRate, nhilGetfundRate, settings?.warranty_days, repair.issue, repair.partReplaced]);
+  }, [repair.ticketDbId, readyForInvoice, isTechnicianScoped, depositPaid, taxEnabled, vatRate, nhilGetfundRate, settings?.warranty_days, repair.issue, repair.partReplaced, repair.status, repair.costNum, repair.diagnosisFee]);
 
   const handleAddNote = () => {
     if (!noteText.trim()) return;
