@@ -56,6 +56,10 @@ export default defineConfig({
         // the current hashed JS/CSS references; hashed assets remain safe to
         // precache and the app still provides push/service-worker support.
         globIgnores: ["version.json", "index.html"],
+        // The main bundle reached 2.1 MB (default limit 2 MiB), and over the
+        // limit the PWA plugin fails the whole production build. 3 MiB keeps
+        // precaching it as before; code-splitting the bundle is the real fix.
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       },
       includeAssets: ["wireless-mark.png", "icons/apple-touch-icon.png"],
       manifest: {
