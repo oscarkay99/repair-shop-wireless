@@ -19,6 +19,7 @@ const PERMISSION_GROUPS: { resource: string; label: string; actions: { value: st
   ] },
   { resource: 'customers', label: 'Customers', actions: [
     { value: 'customers:view', label: 'View' }, { value: 'customers:create', label: 'Create' }, { value: 'customers:edit', label: 'Edit' }, { value: 'customers:delete', label: 'Delete' },
+    { value: 'customers:flag', label: 'See & Set Beware Flags' },
   ] },
   { resource: 'invoices', label: 'Invoices', actions: [
     { value: 'invoices:view', label: 'View' }, { value: 'invoices:create', label: 'Create' }, { value: 'invoices:edit', label: 'Edit' },

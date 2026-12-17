@@ -12,6 +12,7 @@ import { getTicketComments, addTicketComment, requestReassignment, requestAdditi
 import SearchDropdown from '@/components/shared/SearchDropdown';
 import Pagination from '@/components/shared/Pagination';
 import DateRangePicker, { type DateRange } from '@/components/shared/DateRangePicker';
+import { CustomerFlagBadge, CustomerFlagNotice } from '@/components/shared/CustomerFlag';
 import {
   X, Clock, Shield, Plus, Pencil, Trash2, Camera, Video, AlertCircle, Loader2,
   CheckCircle2, Scissors, Stethoscope, ArrowRightCircle, UserX, Users, XCircle, Zap, Printer, AlertTriangle, Images,
@@ -100,7 +101,7 @@ function RepairCard({ repair, onClick, selected }: {
       <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>{repair.issue}</p>
 
       <div className="flex items-center justify-between mb-2">
-        <span className="text-xs truncate" style={{ color: 'hsl(var(--muted-foreground))' }}>{repair.customer}</span>
+        <span className="text-xs truncate inline-flex items-center gap-1.5 min-w-0" style={{ color: 'hsl(var(--muted-foreground))' }}><span className="truncate">{repair.customer}</span><CustomerFlagBadge customerId={repair.customerId} /></span>
         {repair.technicians.length > 0 ? (
           <span className={`text-xs ${isTechnicianScoped ? 'ml-auto' : ''}`} style={{ color: 'hsl(var(--muted-foreground))' }}>Tech: {formatTechnicians(repair.technicians)}</span>
         ) : (
@@ -560,6 +561,8 @@ export function RepairDetailPanel({ repair, onClose, onUpdateStatus, onAddNote, 
             {pipeline[Math.min(currentStep, pipeline.length - 1)]}
           </p>
         </div>
+
+        <CustomerFlagNotice customerId={repair.customerId} />
 
         {/* Details */}
         <div className="space-y-2.5 pt-3" style={{ borderTop: '1px solid hsl(var(--border))' }}>

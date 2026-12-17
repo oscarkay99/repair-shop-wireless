@@ -11,6 +11,7 @@ import { X, Pencil, Trash2 } from 'lucide-react';
 import type { WCustomer } from '@/types/wireless';
 import BirthdayInput from '@/components/shared/BirthdayInput';
 import { formatMonthDay } from '@/utils/birthdays';
+import { CustomerFlagBadge, CustomerFlagSection } from '@/components/shared/CustomerFlag';
 
 const PAGE_SIZE = 10;
 
@@ -253,6 +254,7 @@ function CustomerDetailPanel({ customer, lastRepair, canEdit, canDelete, onEdit,
               <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{customer.phone}</p>
             </div>
           </div>
+          <CustomerFlagSection customerId={customer.id} customerName={customer.name} />
           <div className="space-y-2">
             {[
               { label: 'Email',        value: customer.email || '—' },
@@ -457,7 +459,7 @@ export default function CustomersPage() {
                   onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = ''; }}
                 >
                   <td className="px-5 py-3.5 font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
-                    {c.name}
+                    <span className="inline-flex items-center gap-2">{c.name} <CustomerFlagBadge customerId={c.id} /></span>
                   </td>
                   <td className="px-5 py-3.5 text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     {c.phone}

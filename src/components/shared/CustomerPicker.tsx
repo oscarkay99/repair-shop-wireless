@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useWirelessCustomers } from '@/hooks/useWirelessCustomers';
 import BirthdayInput from '@/components/shared/BirthdayInput';
+import { CustomerFlagBadge, CustomerFlagNotice } from '@/components/shared/CustomerFlag';
 import type { WCustomer } from '@/types/wireless';
 
 interface Props {
@@ -141,6 +142,11 @@ export default function CustomerPicker({
           <i className="ri-checkbox-circle-fill" /> Existing customer
         </p>
       )}
+      {pickedId && (
+        <div className="mt-1.5">
+          <CustomerFlagNotice customerId={pickedId} />
+        </div>
+      )}
 
       {open && (
         <div className="absolute left-0 right-0 top-full mt-1 bg-[hsl(var(--card))] rounded-xl shadow-xl border border-[hsl(var(--border))] z-[200] overflow-hidden">
@@ -156,7 +162,7 @@ export default function CustomerPicker({
                   {c.name[0]}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-[hsl(var(--foreground))]">{c.name}</p>
+                  <p className="text-xs font-semibold text-[hsl(var(--foreground))] flex items-center gap-1.5">{c.name} <CustomerFlagBadge customerId={c.id} /></p>
                   <p className="text-[10px] text-[hsl(var(--muted-foreground))]">{c.phone}</p>
                 </div>
                 <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] flex-shrink-0">
