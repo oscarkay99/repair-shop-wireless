@@ -30,7 +30,7 @@ declare
   n integer;
   failures text[] := '{}';
   app_tables text[] := array[
-    'accessory_sales', 'attendance', 'audit_logs', 'customers', 'expenses', 'fixed_assets',
+    'accessory_sales', 'attendance', 'audit_logs', 'customer_flags', 'customers', 'expenses', 'fixed_assets',
     'invoice_items', 'invoices', 'leave_balances', 'leave_requests', 'leave_types', 'parts',
     'payments', 'profiles', 'roles', 'sale_items', 'settings', 'staff_documents', 'staff_queries',
     'staff_query_messages', 'technicians', 'ticket_comments', 'ticket_media', 'ticket_parts',
